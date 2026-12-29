@@ -1,0 +1,11 @@
+# 统一换行（仓库内以 LF 存储）
+* text=auto
+*.py text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.m3u text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.ico binary
+*.png binary

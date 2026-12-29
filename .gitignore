@@ -1,0 +1,29 @@
+# ===== 本地配置：包含 IPTV 账号、密码、MAC、STB ID，切勿提交 =====
+config.json
+
+# ===== 运行时生成：日志、频道数据与输出 M3U =====
+log/
+frameset_builder.html
+channel_sdp.txt
+channel_export.txt
+channel_update_log.txt
+iptv-*.m3u
+
+# ===== 构建产物 =====
+build/
+dist/
+*.spec
+*.exe
+__pycache__/
+*.pyc
+
+# ===== 工作区内部文件与设计稿（不随仓库发布）=====
+design_preview/
+.workbuddy/
+*.miora
+
+# ===== 系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>湖北电信IPTV频道采集与生成M3U工具</title>
+<style>
+:root {
+  --bg:#0a0f1c; --bg2:#0e1526; --surface:#141d31; --surface2:#1a243b; --surface3:#202c47;
+  --border:#27334f; --border2:#1e2942; --text:#e9eefb; --text2:#a7b4d0; --text3:#71809f;
+  --accent:#5b8cff; --accent2:#7ba3ff; --accent-soft:rgba(91,140,255,.14);
+  --success:#2dd4a7; --success-soft:rgba(45,212,167,.13);
+  --warning:#f5b942; --warning-soft:rgba(245,185,66,.13);
+  --danger:#ff6b8a; --danger-soft:rgba(255,107,138,.13);
+  --cctv:#ff4757; --cctv-soft:rgba(255,71,87,.14);
+  --purple:#b07cff; --purple-soft:rgba(176,124,255,.14);
+  --cyan:#4dd0e1; --cyan-soft:rgba(77,208,225,.13);
+  --pink:#ff8ab3; --pink-soft:rgba(255,138,179,.13);
+  --gold:#ffd166; --gold-soft:rgba(255,209,102,.14);
+  --phoenix:#e040fb; --phoenix-soft:rgba(224,64,251,.14);
+  --emerald:#4ade80; --emerald-soft:rgba(74,222,128,.14);
+  --rtsp:#a3e635; --rtsp-soft:rgba(163,230,53,.14);
+  --steel:#9db4ff; --steel-soft:rgba(157,180,255,.14);
+  --place:#94a3b8; --place-soft:rgba(148,163,184,.14);
+  --shadow:0 10px 34px rgba(0,0,0,.28); --radius:14px;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+[data-theme="light"] {
+  --bg:#f4f7fc; --bg2:#fff; --surface:#fff; --surface2:#f7f9fd; --surface3:#eef2f9;
+  --border:#dce3ef; --border2:#e8edf5; --text:#1a2540; --text2:#56657f; --text3:#8794aa;
+  --accent:#3568e8; --accent2:#5b8cff; --accent-soft:rgba(53,104,232,.09);
+  --success:#0f9f79; --success-soft:rgba(15,159,121,.10);
+  --warning:#b57a12; --warning-soft:rgba(181,122,18,.10);
+  --danger:#d94063; --danger-soft:rgba(217,64,99,.10);
+  --cctv:#d92d20; --cctv-soft:rgba(217,45,32,.10);
+  --purple:#7d3fc7; --purple-soft:rgba(125,63,199,.10);
+  --cyan:#0e8fa3; --cyan-soft:rgba(14,143,163,.10);
+  --pink:#c84073; --pink-soft:rgba(200,64,115,.10);
+  --gold:#a67c00; --gold-soft:rgba(166,124,0,.10);
+  --phoenix:#a21caf; --phoenix-soft:rgba(162,28,175,.10);
+  --emerald:#0f9d58; --emerald-soft:rgba(15,157,88,.10);
+  --rtsp:#4d7c0f; --rtsp-soft:rgba(77,124,15,.10);
+  --steel:#4a5fa8; --steel-soft:rgba(74,95,168,.10);
+  --place:#64748b; --place-soft:rgba(100,116,139,.10);
+  --shadow:0 10px 30px rgba(30,50,90,.08);
+}
+*{box-sizing:border-box} html,body{height:100%;margin:0}
+body{font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer} svg{display:block}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon.sm{width:15px;height:15px} .icon.lg{width:22px;height:22px}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:236px;flex:none;background:var(--bg2);border-right:1px solid var(--border2);display:flex;flex-direction:column;padding:18px 14px 14px}
+.brand{display:flex;align-items:center;gap:11px;height:68px;padding:0 8px}
+:root{--app-icon:url("data:image/png;base64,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")}
+.brand-mark{width:38px;height:38px;border-radius:11px;flex:none;background:var(--app-icon) center/contain no-repeat;display:grid;place-items:center;box-shadow:0 6px 18px rgba(91,140,255,.18)}
+.crumb-mark{width:26px;height:26px;border-radius:8px;flex:none;background:var(--app-icon) center/contain no-repeat;display:block}
+.brand-text{min-width:0}
+.brand-title{display:flex;align-items:center;gap:6px}
+.brand-name{font-weight:700;font-size:12.5px;letter-spacing:.2px;white-space:nowrap}
+.brand-ver{font-size:9.5px;font-weight:700;color:var(--accent2);background:var(--accent-soft);border:1px solid rgba(91,140,255,.28);padding:1px 5px;border-radius:5px;letter-spacing:.3px}
+.brand-sub{font-size:10.5px;color:var(--text3);letter-spacing:.2px;white-space:nowrap;line-height:1.4}
+.nav-label{font-size:11px;color:var(--text3);letter-spacing:1.4px;padding:0 10px 8px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--text2);border:0;background:transparent;text-align:left;width:100%;transition:.16s}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent2);font-weight:600}
+.nav-item .badge{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:20px;background:var(--surface3);color:var(--text3)}
+.nav-item.active .badge{background:rgba(91,140,255,.22);color:var(--accent2)}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--border2);padding:14px 8px 0}
+.foot-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);margin-bottom:8px;white-space:nowrap}
+.foot-label{flex:0 0 auto}
+.foot-open{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;margin-left:auto;font-size:11px;padding:3px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--accent2);cursor:pointer;white-space:nowrap}
+.foot-open:hover{border-color:var(--accent);background:var(--accent-soft)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px var(--success-soft)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:58px;flex:none;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;margin-left:-236px;padding:0 20px 0 24px;background:var(--bg2);gap:16px}
+.crumb{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-size:18px;font-weight:700;color:var(--text);letter-spacing:.2px} .crumb b{color:var(--text);font-weight:700;font-size:18px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:20px;padding:5px 11px;font-size:12px;color:var(--text2);background:var(--surface)}
+.pill .dot{width:7px;height:7px}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text2);display:grid;place-items:center}
+.icon-btn:hover{color:var(--text);border-color:var(--accent)}
+.content{flex:1;overflow:auto;padding:28px 32px 40px}
+.view{display:none;max-width:1140px;margin:0 auto} .view.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.page-head h1{font-size:23px;margin:0 0 4px;letter-spacing:-.3px}
+.page-head p{margin:0;color:var(--text3);font-size:13px}
+.head-actions{display:flex;gap:9px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;font-weight:500;transition:.16s;white-space:nowrap}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)} .btn:active{transform:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 5px 16px rgba(91,140,255,.28)}
+.btn.primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn.success{background:var(--success);border-color:var(--success);color:#06251e}
+.btn.ghost{background:transparent} .btn.sm{padding:6px 11px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+/* 仅垂直堆叠的卡片之间加间距；grid 内的卡片靠 gap 对齐，避免第一个比其他低一截 */
+.card+.card:not(.grid>.card){margin-top:16px}
+.grid>.card{margin-top:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card-title .icon{color:var(--accent)}
+.card-note{font-size:12px;color:var(--text3)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hero{position:relative;overflow:hidden;padding:26px 28px;background:linear-gradient(115deg,var(--surface) 40%,var(--surface2) 100%)}
+.hero::after{content:"";position:absolute;right:-70px;top:-110px;width:320px;height:320px;background:radial-gradient(circle,rgba(91,140,255,.18),transparent 68%);pointer-events:none}
+.hero-flex{display:flex;justify-content:space-between;align-items:center;gap:24px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--success);background:var(--success-soft);padding:4px 10px;border-radius:20px;margin-bottom:12px}
+.hero h2{font-size:21px;margin:0 0 7px} .hero p{margin:0;color:var(--text3);max-width:560px;font-size:13px}
+.hero-btns{display:flex;gap:10px;margin-top:19px}
+.pipe{display:flex;align-items:flex-start;justify-content:space-between;padding:6px 4px 2px}
+.pipe-step{flex:1;text-align:center;position:relative}
+.pipe-step:not(:last-child)::after{content:"";position:absolute;top:17px;left:60%;width:80%;height:2px;background:var(--border);z-index:0}
+.pipe-step.done:not(:last-child)::after{background:var(--success)}
+.pipe-step.running:not(:last-child)::after{background:linear-gradient(90deg,var(--success),var(--border))}
+.pipe-num{width:36px;height:36px;border-radius:50%;margin:0 auto 9px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--surface2);border:2px solid var(--border);color:var(--text3);position:relative;z-index:1}
+.pipe-step.done .pipe-num{background:var(--success);border-color:var(--success);color:#06251e}
+.pipe-step.running .pipe-num{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--accent-soft)}
+.pipe-name{font-size:12.5px;font-weight:600} .pipe-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.pipe-step.running .pipe-name{color:var(--accent2)}
+.metric{padding:17px 18px}
+.metric-top{display:flex;align-items:center;justify-content:space-between}
+.metric-label{font-size:12px;color:var(--text3)}
+.metric-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent2)}
+.metric-icon.green{background:var(--success-soft);color:var(--success)}
+.metric-icon.orange{background:var(--warning-soft);color:var(--warning)}
+.metric-icon.red{background:var(--danger-soft);color:var(--danger)}
+.metric-value{font-size:27px;font-weight:700;letter-spacing:-.5px;margin-top:8px}
+.metric-foot{font-size:11.5px;color:var(--text3);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--text3);font-weight:500;font-size:11.5px;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:middle}
+td{padding:10px 12px;border-bottom:1px solid var(--border2);color:var(--text2);vertical-align:middle;line-height:1.5}
+tr:last-child td{border-bottom:0} tbody tr:hover td{background:var(--surface2)}
+.cu-cell{cursor:pointer;color:var(--accent2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+td.main-cell,td.group-cell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.mono{white-space:nowrap;overflow:hidden}
+.mono-row{display:flex;align-items:center;gap:6px;min-width:0;height:100%}
+.mono-row .badge{flex:0 0 auto}
+.mono-row .cu-cell{flex:1 1 auto}
+.cu-cell:hover{text-decoration:underline}
+td.main-cell{color:var(--text);font-weight:550}
+.mono{font-family:var(--mono);font-size:11.5px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.badge.green{background:var(--success-soft);color:var(--success)}
+.badge.blue{background:var(--accent-soft);color:var(--accent2)}
+.badge.orange{background:var(--warning-soft);color:var(--warning)}
+.badge.rtsp{background:var(--rtsp-soft);color:var(--rtsp)}
+.badge.red{background:var(--danger-soft);color:var(--danger)}
+.badge.gray{background:var(--surface3);color:var(--text3)}
+.badge.g-hubei{background:var(--warning-soft);color:var(--warning)}
+.badge.g-cctv{background:var(--cctv-soft);color:var(--cctv)}
+.badge.g-weis{background:var(--emerald-soft);color:var(--emerald)}
+.badge.g-4k{background:var(--purple-soft);color:var(--purple)}
+.badge.g-cgtn{background:var(--cyan-soft);color:var(--cyan)}
+.badge.g-edu{background:var(--success-soft);color:var(--success)}
+.badge.g-radio{background:var(--pink-soft);color:var(--pink)}
+.badge.g-phoenix{background:var(--phoenix-soft);color:var(--phoenix)}
+.badge.g-cities{background:var(--steel-soft);color:var(--steel)}
+.badge.g-place{background:var(--place-soft);color:var(--place)}
+.form-section{display:grid;gap:14px}
+.form-row{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:4px 16px}
+.form-row label{font-size:12.5px;color:var(--text2);text-align:right}
+.form-row .hint{display:block;font-size:11px;color:var(--text3);font-weight:400}
+.input,.select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 11px;outline:none;transition:.15s}
+.input:focus,.select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input-err{grid-column:2;color:var(--danger);font-size:11px;margin-top:0}
+.input-err:empty{display:none}
+.input.invalid,.input.invalid:focus{border-color:var(--danger);box-shadow:0 0 0 3px var(--danger-soft)}
+textarea.input{min-height:84px;resize:vertical}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2);cursor:pointer}
+.check input{accent-color:var(--accent);width:15px;height:15px}
+.stepper{display:flex;flex-direction:column}
+.step{display:flex;gap:14px;align-items:flex-start;padding:0 0 20px;position:relative}
+.step:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--border)}
+.step.done:not(:last-child)::before{background:var(--success)}
+.step-dot{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface2);border:2px solid var(--border);color:var(--text3);font-size:11px;font-weight:700;z-index:1}
+.step.done .step-dot{background:var(--success);border-color:var(--success);color:#06251e}
+.step.running .step-dot{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
+.step-title{font-size:13px;font-weight:600;margin-top:2px}
+.step.running .step-title{color:var(--accent2)}
+.step-desc{font-size:11.5px;color:var(--text3);margin-top:2px}
+.console{background:#080d18;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.85;color:#b9c7e0;max-height:calc(100vh - 350px);min-height:220px;overflow:auto}
+[data-theme="light"] .console{background:#111a2e;color:#c8d5ee}
+.log-time{color:#5f7093} .log-ok{color:#2dd4a7} .log-info{color:#7ba3ff} .log-warn{color:#f5b942} .log-danger{color:#ff6b8a}
+.progress{height:7px;border-radius:20px;background:var(--surface3);overflow:hidden}
+.progress>div{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--accent),var(--success));transition:width .45s ease}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.toolbar-right{display:inline-flex;align-items:center;gap:14px;margin-left:auto}
+.search{position:relative} .search .icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3)}
+.search input{padding:0 11px 0 33px;width:230px;height:36px}
+.chip{border:1px solid var(--border);background:var(--surface2);color:var(--text2);padding:5px 11px;border-radius:20px;font-size:12px}
+.chip:hover,.chip.active{border-color:var(--accent);color:var(--accent2);background:var(--accent-soft)}
+.filter-ctl{position:relative}
+.filter-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);padding:0 12px;height:36px;border-radius:8px;font-size:12px;white-space:nowrap}
+.filter-btn:hover,.filter-btn.open{border-color:var(--accent);color:var(--accent2);background:var(--accent-soft)}
+.filter-btn svg{width:12px;height:12px;transition:transform .15s}
+.filter-btn.open svg{transform:rotate(180deg)}
+.filter-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:30;min-width:300px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);display:none}
+.filter-pop.open{display:block}
+.filter-pop-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text3);margin-bottom:8px}
+.filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.fopt{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:7px;font-size:12px;cursor:pointer;white-space:nowrap}
+.fopt:hover{border-color:var(--accent)}
+.fopt.on{border-color:var(--accent);color:var(--accent2);background:var(--accent-soft)}
+.fopt .n{color:var(--text3);font-size:11px}
+#fltPop{left:auto;right:0;min-width:180px}
+#fltPop .check{padding:4px 0}
+.table-wrap{border:1px solid var(--border);border-radius:10px;max-height:calc(100vh - 350px);min-height:220px;overflow:auto}
+/* 表头固定：滚动时表头始终停在表格顶部 */
+.table-wrap thead th{position:sticky;top:0;z-index:3;background:var(--surface2);box-shadow:inset 0 -1px 0 var(--border)}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--accent2);background:var(--surface3)}
+th.sortable .sort-ind{display:inline-block;margin-left:6px;font-size:11px;opacity:.32;transition:.15s}
+th.sortable.asc .sort-ind,th.sortable.desc .sort-ind{opacity:1;color:var(--accent2)}
+.table-foot{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;font-size:12px;color:var(--text3);border-top:1px solid var(--border)}
+.code{font-family:var(--mono);font-size:11px;line-height:1.85;background:var(--surface2);border-radius:9px;padding:13px 14px;overflow:auto;max-height:260px;color:var(--text2);white-space:pre-wrap;word-break:break-all}
+.m3u-code{font-family:var(--mono);font-size:12px;line-height:1.75;background:var(--surface2);border-radius:9px;padding:14px 16px;overflow:auto;height:calc(100vh - 330px);min-height:420px;color:var(--text2);white-space:pre;word-break:normal}
+.log-layout{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px}
+.file-list{display:flex;flex-direction:column;gap:5px;max-height:520px;overflow:auto}
+.file-item{padding:10px 11px;border-radius:9px;border:1px solid transparent;background:transparent;text-align:left;color:var(--text2)}
+.file-item:hover{background:var(--surface2)} .file-item.active{background:var(--accent-soft);border-color:rgba(91,140,255,.3)}
+.file-name{font-size:11.5px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font-size:10.5px;color:var(--text3);margin-top:3px}
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:10px 0 4px}
+.flow-node{min-width:190px;flex:1;border:1px solid var(--border);border-radius:11px;padding:15px;background:var(--surface2)}
+.flow-node.hl{border-color:var(--accent);background:var(--accent-soft)}
+.flow-node .tag{font-size:10.5px;color:var(--accent2);letter-spacing:.5px}
+.flow-node .n-title{font-weight:650;font-size:13.5px;margin:6px 0 5px}
+.flow-node .n-desc{font-size:11.5px;color:var(--text3);line-height:1.6}
+.flow-arrow{display:grid;place-items:center;width:38px;flex:none;color:var(--text3)}
+.info-card{padding:17px} .info-card h4{margin:0 0 9px;font-size:13px;display:flex;align-items:center;gap:8px}
+.info-card h4 .icon{color:var(--accent)} .info-card p{margin:0;font-size:12px;color:var(--text3);line-height:1.75}
+.note{border-left:3px solid var(--warning);background:var(--warning-soft);padding:12px 15px;border-radius:0 9px 9px 0;font-size:12.5px;color:var(--text2)}
+/* 工具说明 · 使用前提条件（与下方普通卡片同风格） */
+.prereq{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.prereq-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.prereq-top h2{margin:0;font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px}
+.prereq-top h2 .icon{color:var(--accent)}
+.prereq-top p{margin:0;font-size:12px;color:var(--text3)}
+.prereq-lead{font-size:12.5px;color:var(--text2);line-height:1.8;margin:0 0 16px}
+.prereq-lead b{color:var(--text)}
+.prereq-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.prereq-grid{grid-template-columns:1fr}}
+.prereq-card{border:1px solid var(--border);border-radius:11px;background:var(--surface2);padding:15px 16px}
+.prereq-card h3{margin:0 0 11px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px}
+.prereq-card h3 .icon{width:16px;height:16px;color:var(--accent)}
+.prereq-card ul{margin:0;padding:0;list-style:none}
+.prereq-card li{position:relative;padding-left:20px;margin:0 0 9px;font-size:12.5px;color:var(--text2);line-height:1.7}
+.prereq-card li:last-child{margin-bottom:0}
+.prereq-card li::before{content:"";position:absolute;left:3px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--accent2)}
+.prereq-card li b{color:var(--text)}
+.prereq-ep{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.prereq-ep .chip{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:6px;background:var(--surface3);border:1px solid var(--border);color:var(--text2)}
+.prereq-foot{font-size:12.5px;color:var(--text3);line-height:1.7;margin:16px 0 0;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:9px}
+.prereq-foot b{color:var(--text2)}
+.toast{position:fixed;top:74px;right:28px;z-index:50;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--success);box-shadow:var(--shadow);border-radius:9px;padding:11px 16px;font-size:12.5px;opacity:0;visibility:hidden;transform:translateX(130%);transition:transform .28s ease,opacity .28s ease,visibility .28s}
+.toast.show{opacity:1;visibility:visible;transform:none}
+/* 采集前必填参数引导弹窗 */
+.mask{position:fixed;inset:0;z-index:80;background:rgba(5,9,18,.72);display:none;align-items:center;justify-content:center;padding:20px}
+.mask.show{display:flex}
+.modal{width:min(480px,100%);background:var(--surface);border:1px solid var(--border);border-radius:15px;box-shadow:0 22px 60px rgba(0,0,0,.5);padding:26px 26px 22px}
+.modal .m-icon{width:44px;height:44px;border-radius:12px;background:var(--warning-soft);color:var(--warning);display:grid;place-items:center;margin-bottom:15px}
+.modal .m-icon .icon{width:23px;height:23px}
+.modal h3{margin:0 0 9px;font-size:17px;font-weight:650;color:var(--text)}
+.modal p{margin:0 0 15px;font-size:12.5px;color:var(--text2);line-height:1.7}
+.modal .m-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:7px}
+.modal .m-list li{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--text)}
+.modal .m-list li .icon{width:15px;height:15px;color:var(--warning);flex:none}
+.modal .m-actions{display:flex;justify-content:flex-end;gap:10px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-corner{background:transparent}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g2{grid-template-columns:1fr}.log-layout{grid-template-columns:1fr}}
+/* 启动遮罩：页面加载与桥接就绪前的深色过渡画面 */
+#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(900px 500px at 50% 38%,#16264a 0%,var(--bg) 68%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .45s ease;color:var(--text)}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .sp-logo{width:96px;height:96px;border-radius:24px;display:flex;align-items:center;justify-content:center;background:var(--app-icon) center/contain no-repeat;filter:drop-shadow(0 14px 30px rgba(0,0,0,.4))}
+#splash .sp-logo svg{width:46px;height:46px;color:#7ba3ff}
+#splash .sp-play{color:#2dd4a7}
+#splash .sp-title{font-size:16px;font-weight:700;letter-spacing:.3px;text-align:center;padding:0 20px}
+#splash .sp-sub{font-size:12.5px;color:var(--text3);letter-spacing:1.5px;margin-top:-10px}
+#splash .sp-bar{width:190px;height:3px;border-radius:3px;background:var(--surface3);overflow:hidden;position:relative}
+#splash .sp-bar::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:sp-slide 1.15s ease-in-out infinite}
+@keyframes sp-slide{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
+#splash .sp-tip{font-size:11.5px;color:var(--text3);margin-top:2px}
+
+/* ===== 设计预览新增样式：参数配置分页 ===== */
+.cfg-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.cfg-tab{border:0;background:transparent;color:var(--text3);padding:10px 20px;font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.16s}
+.cfg-tab:hover{color:var(--text)}
+.cfg-tab.active{color:var(--accent2);border-bottom-color:var(--accent);font-weight:600}
+.cfg-pane{display:none} .cfg-pane.active{display:block;animation:fade .2s ease}
+.cfg-pane .card:first-child{margin-top:0}
+.cfg-flag{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent2);background:var(--accent-soft);border:1px solid var(--border);padding:3px 9px;border-radius:20px}
+
+/* ===== 设计预览新增样式：频道采集错误告警块 ===== */
+.run-status-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 10px;border-radius:20px;background:var(--surface3);color:var(--text3)}
+.run-status-badge.ok{background:var(--success-soft);color:var(--success)}
+.run-status-badge.err{background:var(--danger-soft);color:var(--danger)}
+.run-status-badge.run{background:var(--accent-soft);color:var(--accent2)}
+.run-alert{border:1px solid var(--danger);border-radius:11px;background:var(--danger-soft);margin-bottom:14px;overflow:hidden}
+.run-alert-head{display:flex;align-items:center;gap:9px;padding:11px 14px;cursor:pointer;user-select:none}
+.run-alert-head .ai{color:var(--danger)}
+.run-alert-head .t{font-weight:650;color:var(--danger);font-size:13px}
+.run-alert-head .spacer{margin-left:auto;display:flex;align-items:center;gap:10px}
+.run-alert-head .copy{border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:7px;padding:4px 10px;font-size:11px}
+.run-alert-head .chev{color:var(--text3);transition:transform .15s}
+.run-alert.collapsed .chev{transform:rotate(-90deg)}
+.run-alert-body{border-top:1px solid rgba(255,107,138,.25);max-height:230px;overflow:auto;padding:11px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.75;white-space:pre-wrap;word-break:break-all;color:var(--text2)}
+.run-alert.collapsed .run-alert-body{display:none}
+
+/* ===== 设计预览新增样式：M3U 全宽查看器 ===== */
+.m3u-tabs{display:flex;gap:7px;margin-bottom:13px;align-items:center;flex-wrap:wrap}
+.m3u-tab{border:1px solid var(--border);background:var(--surface2);color:var(--text2);padding:7px 15px;border-radius:8px;font-size:12px;transition:.16s}
+.m3u-tab:hover{border-color:var(--accent)}
+.m3u-tab.active{border-color:var(--accent);color:var(--accent2);background:var(--accent-soft);font-weight:600}
+.m3u-tools{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--text2)}
+.switch{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.switch input{accent-color:var(--accent);width:15px;height:15px}
+.m3u-viewer{font-family:var(--mono);font-size:12px;line-height:1.7;background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:auto;max-height:calc(100vh - 450px);min-height:260px;padding:9px 0}
+.m3u-viewer.nowrap .ln{white-space:pre;word-break:normal}
+.m3u-viewer .ln{display:flex;white-space:pre-wrap;word-break:break-all;padding:0 14px;min-height:20px}
+.m3u-viewer .ln:hover{background:var(--surface3)}
+.m3u-viewer .no{flex:0 0 44px;text-align:right;color:var(--text3);user-select:none;padding-right:13px;border-right:1px solid var(--border2);margin-right:13px}
+.m3u-viewer .tx{flex:1;min-width:0}
+.m3u-viewer .extinf{color:var(--accent2)}
+.m3u-viewer .attr{color:var(--purple)}
+.m3u-viewer .gval{color:var(--gold)}
+.m3u-viewer .url{color:var(--success)}
+.m3u-viewer .head{color:var(--text3)}
+.m3u-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--text3);margin-top:11px}
+.m3u-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* ===== 设计预览新增样式：日志与 IP 标签切换 ===== */
+.log-tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.log-tab{border:0;background:transparent;color:var(--text3);padding:10px 16px;font-size:12.5px;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.16s}
+.log-tab:hover{color:var(--text)}
+.log-tab.active{color:var(--accent2);border-bottom-color:var(--accent);font-weight:600}
+.log-count{font-size:10.5px;color:var(--text3);background:var(--surface3);border-radius:20px;padding:1px 7px;margin-left:6px}
+.log-pane{display:none} .log-pane.active{display:block}
+.log-detail{font-family:var(--mono);font-size:11.5px;line-height:1.8;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 0;overflow:auto;height:calc(100vh - 350px);min-height:430px}
+.log-detail .ln{display:flex;padding:0 13px;white-space:pre-wrap;word-break:break-all}
+.log-detail .ln:hover{background:var(--surface3)}
+.log-detail .no{flex:0 0 46px;text-align:right;color:var(--text3);user-select:none;margin-right:13px;border-right:1px solid var(--border2);padding-right:11px}
+.log-detail .lv{flex:0 0 50px;font-weight:600}
+.log-detail .lv.info{color:var(--accent2)} .log-detail .lv.warn{color:var(--warning)} .log-detail .lv.error{color:var(--danger)} .log-detail .lv.debug{color:var(--text3)}
+.log-detail .msg{flex:1;min-width:0;color:var(--text2)}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="sp-logo"></div>
+  <div class="sp-title">湖北电信IPTV频道采集与生成M3U工具</div>
+  <div class="sp-sub" id="spVer">v1.2.28</div>
+  <div class="sp-bar"></div>
+  <div class="sp-tip">正在初始化，请稍候…</div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8.2-8 9-4.5-.8-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"></div>
+    <div class="nav-label">工作区</div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard"><svg class="icon"><use href="#i-grid"/></svg>概览</button>
+      <button class="nav-item" data-view="config"><svg class="icon"><use href="#i-sliders"/></svg>参数配置</button>
+      <button class="nav-item" data-view="run"><svg class="icon"><use href="#i-play"/></svg>频道采集<span class="badge" id="runBadge">就绪</span></button>
+      <button class="nav-item" data-view="channels"><svg class="icon"><use href="#i-list"/></svg>频道查看<span class="badge" id="chNavBadge">—</span></button>
+      <button class="nav-item" data-view="m3u"><svg class="icon"><use href="#i-file"/></svg>M3U 文件</button>
+      <button class="nav-item" data-view="logs"><svg class="icon"><use href="#i-terminal"/></svg>日志与 IP</button>
+    </nav>
+    <div class="nav-label" style="padding-top:20px">关于</div>
+    <nav class="nav"><button class="nav-item" data-view="scheme"><svg class="icon"><use href="#i-info"/></svg>工具说明</button></nav>
+    <div class="sidebar-foot">
+      <div class="foot-row"><span class="dot"></span><span class="foot-label">本地服务运行中</span><button class="foot-open" id="openDirSide" type="button"><svg class="icon sm"><use href="#i-folder"/></svg>打开目录</button></div>
+      <div class="foot-row"><svg class="icon sm"><use href="#i-folder"/></svg><span id="footDir">工作目录</span></div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb"><span class="crumb-mark"></span><b id="crumb">湖北电信IPTV频道采集与生成M3U工具</b><span class="brand-ver" id="appVer">v1.2.28</span></div>
+      <div class="top-actions">
+        <span class="pill"><span class="dot"></span>Windows 10+</span>
+        <button class="icon-btn" id="themeBtn" title="切换明暗主题"><svg class="icon"><use href="#i-moon"/></svg></button>
+      </div>
+    </header>
+    <div class="content">
+
+      <section class="view active" id="view-dashboard">
+        <div class="page-head">
+          <div><h1>概览</h1><p>从这里开始采集，快速了解频道获取与 M3U 文件的生成情况</p></div>
+          <div class="head-actions">
+            <button class="btn ghost" id="openDir"><svg class="icon sm"><use href="#i-folder"/></svg>打开目录</button>
+            <button class="btn primary" id="heroStart"><svg class="icon sm"><use href="#i-play"/></svg>开始采集</button>
+          </div>
+        </div>
+        <div class="card hero">
+          <div class="hero-flex">
+            <div>
+              <div class="eyebrow"><span class="dot"></span><span id="heroStatus">准备就绪</span></div>
+              <h2>通过 IPTV 鉴权，获取可用的 M3U 播放列表</h2>
+              <p>在直观界面里配置参数、查看采集过程、导出生成结果。</p>
+              <div class="hero-btns">
+                <button class="btn primary" id="heroStart2"><svg class="icon sm"><use href="#i-play"/></svg>一键采集并生成</button>
+                <button class="btn" data-go="config"><svg class="icon sm"><use href="#i-sliders"/></svg>检查配置</button>
+              </div>
+            </div>
+            <div style="text-align:center;min-width:200px">
+              <div style="font-size:44px;font-weight:750;letter-spacing:-2px;line-height:1"><span id="heroCount">—</span><span style="font-size:18px;color:var(--text3)"> 个频道</span></div>
+              <div style="font-size:12px;color:var(--text3);margin-top:5px">上次 M3U 文件</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-layers"/></svg>采集流程</div><div class="card-note">点击「开始采集」查看实时推进</div></div>
+          <div class="pipe" id="pipe"></div>
+        </div>
+        <div class="grid g4" style="margin-top:16px">
+          <div class="card metric"><div class="metric-top"><span class="metric-label">最新频道总数</span><span class="metric-icon"><svg class="icon"><use href="#i-list"/></svg></span></div><div class="metric-value" id="mCount">—</div><div class="metric-foot">M3U 文件中的频道数</div></div>
+          <div class="card metric"><div class="metric-top"><span class="metric-label">本次新增</span><span class="metric-icon green"><svg class="icon"><use href="#i-check"/></svg></span></div><div class="metric-value" style="color:var(--success)" id="mAdded">—</div><div class="metric-foot">新频道已写入列表</div></div>
+          <div class="card metric"><div class="metric-top"><span class="metric-label">本次移除</span><span class="metric-icon red"><svg class="icon"><use href="#i-refresh"/></svg></span></div><div class="metric-value" style="color:var(--danger)" id="mRemoved">—</div><div class="metric-foot">含地址过滤频道</div></div>
+          <div class="card metric"><div class="metric-top"><span class="metric-label">令牌服务器</span><span class="metric-icon orange"><svg class="icon"><use href="#i-shield"/></svg></span></div><div class="metric-value" id="mToken">—</div><div class="metric-foot">已记录历史可用 IP</div></div>
+        </div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-file"/></svg>最近生成文件</div><button class="btn sm ghost" data-go="m3u">查看详情 →</button></div>
+            <table><tbody id="recentFiles"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-clock"/></svg>运行记录</div><button class="btn sm ghost" data-go="logs">全部日志 →</button></div>
+            <table><tbody id="runRecords"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-config">
+        <div class="page-head">
+          <div><h1>参数配置</h1><p>设置 IPTV 认证信息参数及 M3U 文件生成规则</p></div>
+          <div class="head-actions">
+            <button class="btn ghost" id="resetCfg">恢复默认</button>
+            <button class="btn primary" id="saveCfg"><svg class="icon sm"><use href="#i-check"/></svg>保存配置</button>
+          </div>
+        </div>
+
+        <div class="cfg-tabs">
+          <button class="cfg-tab active" data-cfg="basic">基础配置</button>
+          <button class="cfg-tab" data-cfg="all">全部配置</button>
+        </div>
+
+        <!-- 基础配置：账号信息全部 + 生成规则中的本地网关 -->
+        <div class="cfg-pane active" id="cfgPaneBasic">
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-shield"/></svg>账号信息</div><div class="card-note">可在机顶盒系统设置及机身标签上找到</div></div>
+            <div class="form-section">
+              <div class="form-row"><label>IPTV 账号</label><input class="input" id="cfg_user_id" placeholder="例如：hb001597415"></div>
+              <div class="form-row"><label>IPTV 密码</label><input class="input" id="cfg_password" placeholder="例如：159687"></div>
+              <div class="form-row"><label>MAC 地址</label><input class="input" id="cfg_mac" maxlength="17" autocomplete="off" placeholder="例如：00:1A:2B:3C:4D:5E"></div>
+              <div class="form-row"><label>STB ID</label><input class="input" id="cfg_stb_id" autocomplete="off" placeholder="例如：00100300000090001117001A2B3C4D5E"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-file"/></svg>生成规则</div><div class="card-note">控制 M3U 输出内容</div></div>
+            <div class="form-section">
+              <div class="form-row"><label>EPG 节目表地址<span class="hint">写入 M3U 头部的 x-tvg-url</span></label><input class="input" id="cfg_epg_url" placeholder="例如：http://epg.51zmt.top:8000/e1.xml.gz"></div>
+              <div class="form-row"><label>IPTV 转发服务器<span class="hint">rtp2httpd</span></label><input class="input" id="cfg_gateway" placeholder="例如：http://192.168.1.1:5140"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 全部配置：现在的全部配置项 -->
+        <div class="cfg-pane" id="cfgPaneAll">
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-shield"/></svg>账号信息</div><div class="card-note">可在机顶盒系统设置及机身标签上找到</div></div>
+            <div class="form-section">
+              <div class="form-row"><label>IPTV 账号</label><input class="input" data-mirror="cfg_user_id" placeholder="例如：hb001597415"></div>
+              <div class="form-row"><label>IPTV 密码</label><input class="input" data-mirror="cfg_password" placeholder="例如：159687"></div>
+              <div class="form-row"><label>MAC 地址</label><input class="input" data-mirror="cfg_mac" maxlength="17" autocomplete="off" placeholder="例如：00:1A:2B:3C:4D:5E"></div>
+              <div class="form-row"><label>STB ID</label><input class="input" data-mirror="cfg_stb_id" autocomplete="off" placeholder="例如：00100300000090001117001A2B3C4D5E"></div>
+              <div class="form-row"><label>机顶盒 IP<span class="hint">参与 3DES 鉴权串，若不知道可保持默认值</span></label><input class="input" id="cfg_ip" placeholder="例如：10.201.17.199"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-layers"/></svg>服务端点</div><div class="card-note">按鉴权顺序排列</div></div>
+            <div class="form-section">
+              <div class="form-row"><label>初始请求</label><input class="input" id="cfg_initial"></div>
+              <div class="form-row"><label>登录入口</label><input class="input" id="cfg_login"></div>
+              <div class="form-row"><label>令牌服务<span class="hint">逐行填写，失败自动回退</span></label><textarea class="input" id="cfg_token_urls"></textarea></div>
+              <div class="form-row"><label>功能页面</label><input class="input" id="cfg_function"></div>
+              <div class="form-row"><label>认证升级</label><input class="input" id="cfg_auth_upgrade"></div>
+              <div class="form-row"><label>框架构建</label><input class="input" id="cfg_frameset"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-file"/></svg>生成规则</div><div class="card-note">控制 M3U 输出内容</div></div>
+            <div class="form-section">
+              <div class="form-row"><label>模板 M3U</label><input class="input" id="cfg_template_m3u" placeholder="例如：template.m3u（找不到该文件时仅输出警告日志、不中断采集，自动回退使用内置默认模板 template.m3u）"></div>
+              <div class="form-row"><label>EPG 节目表地址<span class="hint">写入 M3U 头部的 x-tvg-url</span></label><input class="input" data-mirror="cfg_epg_url" placeholder="例如：http://epg.51zmt.top:8000/e1.xml.gz"></div>
+              <div class="form-row"><label>IPTV 转发服务器<span class="hint">rtp2httpd</span></label><input class="input" data-mirror="cfg_gateway" placeholder="例如：http://192.168.1.1:5140"></div>
+              <div class="form-row"><label>FCC 地址</label><input class="input" id="cfg_fcc" placeholder="121.60.255.120:15970"></div>
+              <div class="form-row"><label>过滤 IGMP<span class="hint">每行一个 IP；命中后尝试从 ChannelSDP 取 RTSP 回退</span></label><textarea class="input" id="cfg_filter_ip" placeholder="239.69.1.37"></textarea></div>
+              <div class="form-row"><label>回看附加参数<span class="hint">每行一个参数；写入 M3U 文件时用 &amp; 连接</span></label><textarea class="input" id="cfg_catchup_params" placeholder="Playseek={utc:YmdHMS}-{utcend:YmdHMS}&#10;playtype=1"></textarea></div>
+              <div class="form-row"><label>输出选项</label><div style="display:flex;gap:18px;flex-wrap:wrap">
+                <label class="check"><input type="checkbox" id="cfg_epg">包含 EPG 节目表</label>
+                <label class="check"><input type="checkbox" id="cfg_group_title">包含频道分组</label>
+                <label class="check"><input type="checkbox" id="cfg_catchup">包含回看地址</label>
+                <label class="check"><input type="checkbox" id="cfg_fcc_param">包含 FCC 地址</label>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-run">
+        <div class="page-head">
+          <div><h1>频道采集</h1><p>一键采集频道，实时查看每一步的进度与结果</p></div>
+          <div class="head-actions">
+            <button class="btn ghost" id="stopRun" disabled><svg class="icon sm"><use href="#i-refresh"/></svg>停止</button>
+            <button class="btn ghost" id="clearOut">清空输出</button>
+            <button class="btn primary" id="btnRun"><svg class="icon sm"><use href="#i-play"/></svg>开始采集</button>
+          </div>
+        </div>
+        <div class="grid" style="grid-template-columns:250px minmax(0,1fr);align-items:start">
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-layers"/></svg>步骤状态</div></div>
+            <div class="progress" style="margin-bottom:18px"><div id="runProgress"></div></div>
+            <div class="stepper" id="stepper"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-terminal"/></svg>实时输出</div><span class="run-status-badge" id="runStatus">尚未运行</span></div>
+            <div class="run-alert collapsed" id="runErrorBox" style="display:none">
+              <div class="run-alert-head" id="runErrorHead">
+                <svg class="icon sm ai"><use href="#i-info"/></svg>
+                <span class="t">运行异常</span>
+                <span class="spacer"><button class="copy" id="runErrorCopy" type="button">复制详情</button><svg class="icon sm chev"><use href="#i-chevron"/></svg></span>
+              </div>
+              <div class="run-alert-body" id="runErrorBody"></div>
+            </div>
+            <div class="console" id="console"></div>
+            <div style="display:flex;gap:20px;margin-top:14px;font-size:12px;color:var(--text3);flex-wrap:wrap">
+              <span>输出文件：<b class="mono" style="color:var(--accent2)" id="infoOutput">—</b></span>
+              <span>令牌服务器：<b style="color:var(--text2)" id="infoToken">—</b></span>
+              <span>收集 IP：<b style="color:var(--text2)" id="infoIps">—</b></span>
+              <span>日志文件：<b class="mono" style="color:var(--accent2)" id="infoLog">—</b></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-channels">
+        <div class="page-head">
+          <div><h1>频道查看</h1><p>浏览采集到的所有频道，按分组筛选、查看地址与回看信息</p></div>
+          <div class="head-actions">
+            <button class="btn ghost" id="exportCh"><svg class="icon sm"><use href="#i-download"/></svg>导出列表</button>
+            <button class="btn primary" data-go="m3u"><svg class="icon sm"><use href="#i-file"/></svg>M3U 文件</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:14px">
+            <div class="search"><svg class="icon sm"><use href="#i-search"/></svg><input class="input" id="chSearch" placeholder="搜索频道名称 / 频道地址"></div>
+            <div class="filter-ctl">
+              <button class="filter-btn" id="catBtn" type="button">分组：全部 <svg class="icon"><use href="#i-chevron"/></svg></button>
+              <div class="filter-pop" id="catPop">
+                <div class="filter-pop-head"><span>按分组查看</span><span>可多选</span></div>
+                <div class="filter-grid" id="catGrid"></div>
+              </div>
+            </div>
+            <div class="filter-ctl">
+              <button class="filter-btn" id="fltBtn" type="button">筛选 <svg class="icon"><use href="#i-chevron"/></svg></button>
+              <div class="filter-pop" id="fltPop">
+                <div class="filter-pop-head"><span>频道地址协议</span></div>
+                <label class="check" title="按频道地址协议筛选"><input type="checkbox" id="filterIgmp" checked>IGMP</label>
+                <label class="check" title="按频道地址协议筛选"><input type="checkbox" id="filterRtsp" checked>RTSP</label>
+                <div class="filter-pop-head" style="margin-top:10px"><span>回看</span></div>
+                <label class="check"><input type="checkbox" id="onlyCatchup">仅显示有回看</label>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="chTable" style="table-layout:fixed;width:100%"><colgroup><col style="width:16%"><col style="width:13%"><col style="width:35.5%"><col style="width:35.5%"></colgroup><thead><tr><th class="sortable" data-sort="name">频道名称<span class="sort-ind">↕</span></th><th class="sortable" data-sort="group">分组<span class="sort-ind">↕</span></th><th class="sortable" data-sort="address">频道地址<span class="sort-ind">↕</span></th><th class="sortable" data-sort="catchupUrl">回看地址<span class="sort-ind">↕</span></th></tr></thead><tbody id="chBody"></tbody></table></div>
+          <div class="table-foot"><span id="chCount">显示 — 个频道</span></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-m3u">
+        <div class="page-head">
+          <div><h1>M3U 文件</h1><p>查看生成好的播放列表，一键复制使用</p></div>
+          <div class="head-actions">
+            <button class="btn ghost" id="copyM3u"><svg class="icon sm"><use href="#i-file"/></svg>复制内容</button>
+            <button class="btn ghost" id="openM3u"><svg class="icon sm"><use href="#i-folder"/></svg>打开文件</button>
+          </div>
+        </div>
+        <div class="grid g4">
+          <div class="card metric"><div class="metric-label">原始模板</div><div class="metric-value" id="m3uOrigCount">—</div></div>
+          <div class="card metric"><div class="metric-label">M3U 文件</div><div class="metric-value" id="m3uOutCount">—</div></div>
+          <div class="card metric"><div class="metric-label">新增频道</div><div class="metric-value" style="color:var(--success)" id="m3uAdded">—</div></div>
+          <div class="card metric"><div class="metric-label">移除频道</div><div class="metric-value" style="color:var(--danger)" id="m3uRemoved">—</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="m3u-tabs">
+            <button class="m3u-tab" data-m3u="orig">原始模板 <span class="badge gray" id="origName">—</span></button>
+            <button class="m3u-tab active" data-m3u="out">M3U 文件 <span class="badge green" id="outName">—</span></button>
+            <div class="m3u-tools">
+              <label class="switch"><input type="checkbox" id="m3uWrap" checked>长行自动换行</label>
+            </div>
+          </div>
+          <div class="m3u-viewer" id="m3uViewer"></div>
+          <div class="m3u-legend">
+            <span><i style="background:var(--purple)"></i>属性名</span>
+            <span><i style="background:var(--gold)"></i>分组值</span>
+            <span><i style="background:var(--success)"></i>地址</span>
+            <span><i style="background:var(--accent2)"></i>EXTINF 行</span>
+            <span><i style="background:var(--text3)"></i>文件头</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-logs">
+        <div class="page-head"><div><h1>日志与 IP</h1><p>查看每次采集的运行记录，以及用过的令牌服务器地址</p></div></div>
+        <div class="log-layout">
+          <div class="card" style="align-self:start">
+            <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-file"/></svg>日志文件</div></div>
+            <div class="file-list" id="logFiles"></div>
+          </div>
+          <div style="min-width:0">
+            <div class="card">
+              <div class="log-tabs">
+                <button class="log-tab active" data-log="detail">请求明细</button>
+                <button class="log-tab" data-log="tokens">令牌服务器 IP 历史<span class="log-count" id="tokenCount">0</span></button>
+              </div>
+              <div class="log-pane active" id="logPaneDetail">
+                <div class="toolbar" style="margin-bottom:12px">
+                  <div class="search"><svg class="icon sm"><use href="#i-search"/></svg><input class="input" id="logSearch" placeholder="在日志中搜索"></div>
+                </div>
+                <div class="log-detail" id="logDetail">点击左侧日志文件查看内容</div>
+              </div>
+              <div class="log-pane" id="logPaneTokens">
+                <table><thead><tr><th>IP 地址</th><th>首次获取时间</th></tr></thead><tbody id="tokenTable"></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-scheme">
+        <div class="page-head"><div><h1>工具说明</h1><p>自动完成湖北电信 IPTV 鉴权与频道采集，一键生成可直接使用的 M3U 播放列表</p></div></div>
+        <div class="note" style="margin-bottom:16px">当前版本 <b id="schemeVer">v1.2.28</b>　·　填入 IPTV 账号即可采集频道、自动分组并生成 M3U 文件　·　支持回看地址与频道查看。</div>
+
+        <div class="prereq">
+          <div class="prereq-top">
+            <h2><svg class="icon"><use href="#i-info"/></svg>使用前提条件</h2>
+            <p>开始采集前请确认以下条件已满足</p>
+          </div>
+          <p class="prereq-lead">本工具依赖湖北电信 IPTV 服务：IPTV 网络由光猫的 IPTV 网口接入，需经 <span class="mono">IPTV PPPoE</span> 拨号。工具能否正常运作，取决于运行它的电脑能否访问到该网络，以及「参数配置 · 服务端点」中涉及的<b>各类地址</b>。</p>
+          <div class="prereq-grid">
+            <div class="prereq-card">
+              <h3><svg class="icon"><use href="#i-shield"/></svg>一、网络接入条件</h3>
+              <ul>
+                <li>IPTV 网络由<b>光猫的 IPTV 网口</b>接入，需用 <span class="mono">IPTV PPPoE</span> 账号拨号。</li>
+                <li>电脑<b>不要求</b>直接接在光猫 IPTV 网口上，只要能访问到该拨号后的网络即可（例如经路由器接入，或通过指向 IPTV 网段的<b>静态路由</b>访问）。</li>
+                <li>须通过该 IPTV 内网访问服务端点，<b>不能</b>通过一般宽带上网网络访问。</li>
+                <li>普通宽带网络无法访问下列内网服务，会导致鉴权失败、采集不到频道。</li>
+              </ul>
+            </div>
+            <div class="prereq-card">
+              <h3><svg class="icon"><use href="#i-layers"/></svg>二、服务端点可达条件</h3>
+              <p style="margin:0 0 9px;font-size:12px;color:var(--text2)">须能访问「参数配置 · 服务端点」中的地址：</p>
+              <div class="prereq-ep">
+                <span class="chip">初始请求</span><span class="chip">登录入口</span><span class="chip">令牌服务</span><span class="chip">功能页面</span><span class="chip">认证升级</span><span class="chip">框架构建</span>
+              </div>
+              <ul>
+                <li>令牌服务按行填写了多个地址，<b>任意一个</b>能访问即可（失败会自动尝试下一个）。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="prereq-foot">
+            上述网络接入与服务端点的访问问题<b>需由用户自行解决</b>（如正确接入 IPTV 网络并完成 PPPoE 拨号、确认所需地址可访问）。本工具不提供网络接入与地址可达性方面的配置或修复。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title"><svg class="icon"><use href="#i-file"/></svg>频道生成规则（依据模板整理）</div><div class="card-note">每次采集后按下列规则重建 M3U</div></div>
+          <div class="note" style="margin:0 16px 12px">模板只决定文件头、保留顺序和增删基准；模板里旧的 <span class="mono">tvg-name / group-title / catchup-source</span> 不会沿用，全部按本次采集结果重新生成。</div>
+          <table>
+            <thead><tr><th>环节</th><th>处理规则</th></tr></thead>
+            <tbody>
+              <tr><td class="main-cell">模板基准</td><td>保留 <span class="mono">#EXTM3U</span> 头与 <span class="mono">x-tvg-url</span>，仅把日期改成运行当天。以模板中 <span class="mono">#EXTINF</span> 逗号后的原始频道名做精确匹配（含 HD / 4K / FHD），模板有而本次未采集到的频道删除；本次新增频道优先插入到标签完全相同的频道块末尾，没有同标签块时按主标签并入同类频道块，无标签频道追加到文件末尾。</td></tr>
+              <tr><td class="main-cell">采集字段</td><td>从每条 <span class="mono">jsSetConfig('Channel',...)</span> 读取 ChannelName、ChannelURL、TimeShiftURL 和 ChannelSDP。channel_sdp.txt 保存三列：频道名 / ChannelURL / TimeShiftURL。</td></tr>
+              <tr><td class="main-cell">过滤 IP 回退</td><td>过滤 IP 来自「参数配置」中的 <span class="mono">filter_ip</span>，每行一个，不在代码中写死。若 ChannelURL 命中其中任一 IP（可带或不带端口号），会继续读取 ChannelSDP 中 <span class="mono">|rtsp://</span> 后面的完整 RTSP 地址作为该频道的直播源；取到则保留频道，取不到才剔除。</td></tr>
+              <tr><td class="main-cell">tvg-name</td><td>默认仅去掉频道名末尾的 <span class="mono">HD</span>（如 <span class="mono">CCTV5+HD</span> → <span class="mono">CCTV5+</span>）；含 <span class="mono">4K</span> 的频道按专用规则：①含“卫视”且以 4K 结尾，去掉末尾 4K（<span class="mono">北京卫视4K</span> → <span class="mono">北京卫视</span>）；②含“CCTV”且含 4K：4K 在末尾时，若除此之外还有其他文字则去掉 4K（<span class="mono">CCTV164K</span> → <span class="mono">CCTV16</span>），若无其它文字（<span class="mono">CCTV4K</span>）则保留完整；4K 不在末尾且除 CCTV/4K 外只剩“(测试)”则去掉它（<span class="mono">CCTV4K(测试)</span> → <span class="mono">CCTV4K</span>）。FHD、+ 等其他后缀保留。逗号后的显示名始终是采集原始名称，不做别名合并或改名。</td></tr>
+              <tr><td class="main-cell">分组</td><td>按频道名称中的关键字自动生成 <span class="mono">group-title</span>，类别与地名两组规则叠加，多个命中用 <span class="mono">;</span> 连接（前后无空格）。<b>类别</b>：湖北（含“楚天”别名，如“楚天交通广播”按湖北处理）、CCTV→央视、卫视、4K、CGTN、中国教育、广播、凤凰中文/凤凰资讯→凤凰卫视；特例：<span class="mono">湖北之声</span> 名称不含“广播”字样，单独补上“广播”标签（→ <span class="mono">湖北;广播</span>）；<b>地名</b>：采用湖北省完整行政区划名单——12 个地级市（武汉、黄石、十堰、宜昌、襄阳、鄂州、荆门、孝感、荆州、黄冈、咸宁、随州）、恩施自治州、4 个省直辖县级单位（仙桃、潜江、天门、神农架），以及下辖 103 个县（市、区），名称去掉“市/县/区”等后缀后按包含匹配。例如 <span class="mono">湖北卫视HD</span> → <span class="mono">湖北;卫视</span>，<span class="mono">楚天交通广播</span> → <span class="mono">湖北;广播</span>，<span class="mono">凤凰中文HD</span> → <span class="mono">凤凰卫视</span>，<span class="mono">荆州新闻综合HD</span> → <span class="mono">荆州</span>；没有命中则不写该属性，界面显示为“未分组”。<b>“湖北地市”仅作为频道查看页的筛选分组</b>：凡命中湖北地市/自治州/省直辖及下辖区县地名的频道，都归入该分组以便一键筛选，但它不在频道标签中显示，也不会写入 M3U 的 <span class="mono">group-title</span>；湖北卫视、楚天广播等省级频道不会被归入。名单统一维护在 <span class="mono">groups.py</span>。</td></tr>
+              <tr><td class="main-cell">回看</td><td>回看只认第三列 TimeShiftURL，不把 RTSP 直播地址误当回看。找到 <span class="mono">rtsp://</span> 后，截到 <span class="mono">?AuthInfo=...</span> 参数结束，再追加配置中的回看附加参数。配置中每行一个参数，写入 M3U 文件时自动用 <span class="mono">&amp;</span> 连接；第三列为空则不写 <span class="mono">catchup</span>。</td></tr>
+              <tr><td class="main-cell">播放地址</td><td>IGMP 频道生成 <span class="mono">网关/rtp/IP:端口</span>，并按配置追加 fcc 参数；RTSP 频道（含 ChannelSDP 回退得到的）生成 <span class="mono">网关/rtsp/完整RTSP地址及参数</span>。网关地址同样从配置读取。</td></tr>
+              <tr><td class="main-cell">输出与日志</td><td>输出文件名和头部日期均为运行当天；channel_update_log.txt 记录过滤、回退、删除和新增的频道明细。</td></tr>
+              <tr><td class="main-cell">频道查看顺序</td><td>「频道查看」页和导出的频道列表，顺序与生成的 M3U 文件完全一致：模板中保留的旧频道按模板原有顺序排列；新增频道按“标签完全相同块末尾 → 主标签同类块末尾 → 文件末尾”的规则插入，新增频道之间保持采集页面 <span class="mono">jsSetConfig('Channel',...)</span> 的出现顺序；M3U 中不存在的频道排在列表末尾。搜索、分组筛选、IGMP/RTSP 筛选只隐藏频道，不改变相对顺序。</td></tr>
+              <tr><td class="main-cell">分组配色</td><td>「频道查看」页各分组徽章使用独立颜色：湖北橙色、央视正红色、卫视翠绿色、4K 紫色、CGTN 青色、中国教育绿色、广播粉色、凤凰卫视品红色、湖北地市钢蓝色；湖北各市县地名统一石板灰蓝色（与类别标签不重色），未分组为灰色。协议标签 RTSP 为黄绿色、IGMP 为蓝色；央视正红、凤凰卫视品红、RTSP 黄绿三者色相彼此分离，避免撞色，明/暗两套主题分别配置色值。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<div class="mask" id="requiredMask">
+  <div class="modal">
+    <div class="m-icon"><svg class="icon"><use href="#i-info"/></svg></div>
+    <h3>请先完善必须参数</h3>
+    <p>采集需要以下参数，当前尚未填写。请前往「参数配置」页面填写并保存后，再开始采集。</p>
+    <ul class="m-list" id="requiredList"></ul>
+    <div class="m-actions">
+      <button class="btn" id="requiredCancel">稍后再说</button>
+      <button class="btn primary" id="requiredGo"><svg class="icon sm"><use href="#i-sliders"/></svg>前往参数配置</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"><span id="toastText"></span></div>
+<script src="app.js"></script>
+</body>
+</html>
