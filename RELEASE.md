@@ -6,7 +6,7 @@
 
 ### 下载
 
-下载地址：<https://github.com/dahounet/hubei-telecom-iptv-collector-m3u/releases/latest>
+下载地址：<https://github.com/dahounet/hubei-telecom-iptv-collector-m3u-tool/releases/latest>
 
 | 文件 | 大小 | SHA-256 |
 |---|---|---|
