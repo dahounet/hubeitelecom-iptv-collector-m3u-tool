@@ -10,12 +10,14 @@
 
 | 文件 | 大小 | SHA-256 |
 |---|---|---|
-| `湖北电信IPTV频道采集与生成M3U工具.exe` | 15,234,969 字节（约 14.5 MB） | `da416d99301269307415c7da16a6ad831997ab2d36fa23ff153dd843bb9aaf0b` |
+| `hubeitelecom-iptv-collector-m3u-tool-v1.2.28.exe` | 15,234,969 字节（约 14.5 MB） | `da416d99301269307415c7da16a6ad831997ab2d36fa23ff153dd843bb9aaf0b` |
+
+> 附件采用 ASCII 文件名（GitHub 上传时会过滤中文文件名）。程序自身的名称为 `湖北电信IPTV频道采集与生成M3U工具.exe`，下载后可按需重命名，不影响运行。
 
 校验方法（PowerShell）：
 
 ```powershell
-Get-FileHash ".\湖北电信IPTV频道采集与生成M3U工具.exe" -Algorithm SHA256
+Get-FileHash ".\hubeitelecom-iptv-collector-m3u-tool-v1.2.28.exe" -Algorithm SHA256
 ```
 
 ### 本版更新（v1.2.28，首个公开版本）
@@ -84,9 +86,11 @@ Get-FileHash ".\湖北电信IPTV频道采集与生成M3U工具.exe" -Algorithm S
    git tag vX.Y.Z
    git push origin main --tags
    ```
-6. **创建 GitHub Release**（将本文件顶部「发布说明」部分作为说明文本）：
+6. **创建 GitHub Release**（将本文件顶部「发布说明」部分作为说明文本；GitHub 会过滤附件名中的中文，上传前先复制为 ASCII 文件名）：
    ```bash
-   gh release create vX.Y.Z "湖北电信IPTV频道采集与生成M3U工具.exe" \
+   cp "湖北电信IPTV频道采集与生成M3U工具.exe" "hubeitelecom-iptv-collector-m3u-tool-vX.Y.Z.exe"
+   gh release create vX.Y.Z "hubeitelecom-iptv-collector-m3u-tool-vX.Y.Z.exe" \
      --title "vX.Y.Z" --notes-file release-notes.md --verify-tag
+   rm -f "hubeitelecom-iptv-collector-m3u-tool-vX.Y.Z.exe"
    ```
 7. **复核**：在 Releases 页确认 exe 附件可下载、大小与 SHA-256 与本节一致。
