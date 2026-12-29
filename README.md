@@ -56,7 +56,7 @@
 
 ## 下载与运行
 
-1. 前往 [Releases](https://github.com/dahounet/hubei-iptv-m3u-tool/releases/latest) 下载最新版本的 `湖北电信IPTV频道采集与生成M3U工具.exe`。
+1. 前往 [Releases](https://github.com/dahounet/hubei-telecom-iptv-collector-m3u/releases/latest) 下载最新版本的 `湖北电信IPTV频道采集与生成M3U工具.exe`。
 2. 将 exe 放到一个空目录中，双击运行（无需安装）。
 3. 系统要求：Windows 10 / 11 x64，需要 **Microsoft Edge WebView2 Runtime**（Windows 11 通常自带；Windows 10 如缺失请从微软官网安装 Evergreen Runtime）。
 4. 首次运行会在 exe 同目录生成 `config.json`（不含任何账号信息，需要自行填写）。
